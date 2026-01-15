@@ -42,16 +42,48 @@ A Python application that generates daily English vocabulary questions using AI.
 3. **Install dependencies:**
 
    ```bash
-   pip install openai pandas
+   pip install -r requirements.txt
    ```
 
-4. **Set up your OpenAI API key:**
+4. **Set up environment variables:**
 
-   - Create a `.env` file or set environment variable:
+   The application requires the following environment variables:
 
-     ```bash
-     export OPENAI_API_KEY="your-api-key-here"
-     ```
+   **Required:**
+   - `OPENAI_KEY`: Your OpenAI API key (or compatible API key)
+   - `TELEGRAM_BOT_TOKEN`: Your Telegram bot token
+   - `TELEGRAM_CHAT_ID`: Your Telegram chat ID where messages will be sent
+
+   **Optional:**
+   - `OPENAI_BASE_URL`: Custom OpenAI API base URL (defaults to official OpenAI API if not set)
+     - Example: `https://api.gptsapi.net` for custom API endpoints
+
+   **Setting environment variables:**
+
+   You can set them in several ways:
+
+   **Option 1: Export in your shell (`.zshrc`, `.bashrc`, etc.):**
+
+   ```bash
+   export OPENAI_KEY="sk-your-api-key-here"
+   export OPENAI_BASE_URL="https://api.gptsapi.net"
+   export TELEGRAM_BOT_TOKEN="your-telegram-bot-token"
+   export TELEGRAM_CHAT_ID="your-telegram-chat-id"
+   ```
+
+   Then source your shell config:
+   ```bash
+   source ~/.zshrc  # or source ~/.bashrc
+   ```
+
+   **Option 2: Set them inline when running:**
+
+   ```bash
+   OPENAI_KEY="sk-..." OPENAI_BASE_URL="https://api.gptsapi.net" \
+   TELEGRAM_BOT_TOKEN="..." TELEGRAM_CHAT_ID="..." python app.py
+   ```
+
+   **Note:** The app can automatically read variables from `~/.zshrc` if they're not set in the environment.
 
 5. **Prepare your CSV file:**
    - The app uses `mywords.csv` by default
@@ -74,8 +106,11 @@ The app will:
 3. Call OpenAI API to generate a question with:
    - A sentence with a blank
    - Four multiple-choice options (A, B, C, D)
-   - An explanation in English
-4. Display the question and exit
+   - A Chinese explanation of the sentence
+4. Send the question and options to Telegram immediately
+5. Wait 60 seconds
+6. Send the answer and explanation to Telegram
+7. Display the question and exit
 
 ### Running with Docker
 
@@ -85,17 +120,29 @@ The app will:
    docker build -t daily-english-question .
    ```
 
-2. **Run the container:**
+2. **Run the container with environment variables:**
 
    ```bash
-   docker run -e OPENAI_API_KEY="your-api-key-here" daily-english-question
+   docker run \
+     -e OPENAI_KEY="your-api-key-here" \
+     -e OPENAI_BASE_URL="https://api.gptsapi.net" \
+     -e TELEGRAM_BOT_TOKEN="your-telegram-bot-token" \
+     -e TELEGRAM_CHAT_ID="your-telegram-chat-id" \
+     daily-english-question
    ```
 
-   Or if you have the API key in an environment variable:
+   Or if you have the variables already set in your environment:
 
    ```bash
-   docker run -e OPENAI_API_KEY="${OPENAI_API_KEY}" daily-english-question
+   docker run \
+     -e OPENAI_KEY="${OPENAI_KEY}" \
+     -e OPENAI_BASE_URL="${OPENAI_BASE_URL}" \
+     -e TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN}" \
+     -e TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID}" \
+     daily-english-question
    ```
+
+   **Note:** `OPENAI_BASE_URL` is optional. If not provided, the app will use the default OpenAI API endpoint.
 
 ## Project Structure
 
@@ -110,8 +157,33 @@ DailyEnlishQuestion/
 └── venv/
 ```
 
+## Environment Variables Reference
+
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `OPENAI_KEY` | Yes | Your OpenAI API key or compatible API key | `sk-...` |
+| `OPENAI_BASE_URL` | No | Custom API base URL (for non-OpenAI endpoints) | `https://api.gptsapi.net` |
+| `TELEGRAM_BOT_TOKEN` | Yes | Telegram bot token from @BotFather | `123456:ABC-DEF...` |
+| `TELEGRAM_CHAT_ID` | Yes | Telegram chat ID where messages will be sent | `123456789` |
+
+### Getting Telegram Credentials
+
+1. **Create a Telegram Bot:**
+   - Message [@BotFather](https://t.me/botfather) on Telegram
+   - Use `/newbot` command and follow instructions
+   - Save the bot token you receive
+
+2. **Get your Chat ID:**
+   - Start a chat with your bot
+   - Send a message to your bot
+   - Visit: `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
+   - Look for `"chat":{"id":123456789}` in the response
+   - The number is your chat ID
+
 ## Notes
 
 - Make sure your CSV file is properly formatted
 - Ensure you have sufficient OpenAI API credits
 - The app exits automatically after generating one question
+- The app reads environment variables from `~/.zshrc` if not set in the environment
+- Explanations are provided in Chinese
