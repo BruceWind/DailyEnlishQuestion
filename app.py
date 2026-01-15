@@ -338,7 +338,7 @@ def main():
         
         # Wait 60 seconds before sending the answer
         print("\nWaiting 60 seconds before revealing the answer...")
-        time.sleep(10)
+        time.sleep(60)
         
         print("\nSending answer and explanation to Telegram...")
         send_answer_to_telegram(telegram_bot_token, telegram_chat_id, selected_word, parsed_data)
