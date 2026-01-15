@@ -298,6 +298,12 @@ def main():
     base_url = get_env_var('OPENAI_BASE_URL', zshrc_vars)
     telegram_bot_token = get_env_var('TELEGRAM_BOT_TOKEN', zshrc_vars)
     telegram_chat_id = get_env_var('TELEGRAM_CHAT_ID', zshrc_vars)
+
+    # print the environment variables
+    print(f"API Key: {api_key}")
+    print(f"Base URL: {base_url}")
+    print(f"Telegram Bot Token: {telegram_bot_token}")
+    print(f"Telegram Chat ID: {telegram_chat_id}")
     
     if not api_key:
         print("Error: OPENAI_KEY environment variable not set.")
