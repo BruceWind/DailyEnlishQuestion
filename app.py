@@ -55,7 +55,7 @@ def get_random_word(words):
     return random.choice(words)
 
 
-def generate_question(word, api_key, base_url=None):
+def generate_question(word, api_key, base_url=None, model='gpt-6-luna'):
     """
     Call OpenAI API to generate a fill-in-the-blank question.
     Returns a formatted question with options and explanation.
@@ -86,7 +86,7 @@ EXPLANATION: [explanation in Chinese]
     
     try:
         response = client.chat.completions.create(
-            model="gpt-4.1-mini",
+            model=model,
             messages=[
                 {"role": "system", "content": "You are an English language teacher creating vocabulary exercises. Provide explanations in Chinese."},
                 {"role": "user", "content": prompt}
@@ -296,15 +296,13 @@ def main():
     # Get environment variables (from env or .zshrc)
     api_key = get_env_var('OPENAI_KEY', zshrc_vars)
     base_url = get_env_var('OPENAI_BASE_URL', zshrc_vars)
+    model = get_env_var('OPENAI_MODEL', zshrc_vars) or 'gpt-6-luna'
     telegram_bot_token = get_env_var('TELEGRAM_BOT_TOKEN', zshrc_vars)
     telegram_chat_id = get_env_var('TELEGRAM_CHAT_ID', zshrc_vars)
 
-    # print the environment variables
-    print(f"API Key: {api_key}")
     print(f"Base URL: {base_url}")
-    print(f"Telegram Bot Token: {telegram_bot_token}")
-    print(f"Telegram Chat ID: {telegram_chat_id}")
-    
+    print(f"Model: {model}")
+
     if not api_key:
         print("Error: OPENAI_KEY environment variable not set.")
         print("Please set it using: export OPENAI_KEY='your-api-key'")
@@ -325,7 +323,7 @@ def main():
     
     # Generate question using OpenAI
     print("Generating question with OpenAI...\n")
-    question_response = generate_question(selected_word, api_key, base_url)
+    question_response = generate_question(selected_word, api_key, base_url, model)
     
     # Parse the response
     parsed_data = parse_question_response(question_response)
