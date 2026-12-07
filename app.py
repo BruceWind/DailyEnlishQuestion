@@ -55,7 +55,7 @@ def get_random_word(words):
     return random.choice(words)
 
 
-def generate_question(word, api_key, base_url=None, model='gpt-6-luna'):
+def generate_question(word, api_key, base_url=None, model='gpt-6-luna', correct_option='A'):
     """
     Call OpenAI API to generate a fill-in-the-blank question.
     Returns a formatted question with options and explanation.
@@ -71,37 +71,45 @@ def generate_question(word, api_key, base_url=None, model='gpt-6-luna'):
 Requirements:
 1. Create a sentence with a blank space (use _____ to represent the blank) where the word "{word}" should be placed
 2. Provide 4 multiple-choice options labeled A, B, C, D
-3. The correct answer should be "{word}" (option A)
-4. The other 3 options (B, C, D) should be plausible but incorrect alternatives
+3. The correct answer must be "{word}", placed at option {correct_option}
+4. The other 3 options should be plausible but incorrect alternatives
 5. Provide a Chinese explanation of the sentence and why the correct answer is "{word}"
 
 Format your response as:
 SENTENCE: [sentence with blank]
-A) [correct answer]
-B) [option 2]
-C) [option 3]
-D) [option 4]
+A) [option]
+B) [option]
+C) [option]
+D) [option]
 EXPLANATION: [explanation in Chinese]
 """
     
-    try:
-        response = client.chat.completions.create(
-            model=model,
-            messages=[
-                {"role": "system", "content": "You are an English language teacher creating vocabulary exercises. Provide explanations in Chinese."},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.7,
-            max_tokens=500
-        )
-        
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        print(f"Error calling OpenAI API: {e}")
-        sys.exit(1)
+    last_error = None
+    for attempt in range(3):
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                messages=[
+                    {"role": "system", "content": "You are an English language teacher creating vocabulary exercises. Provide explanations in Chinese."},
+                    {"role": "user", "content": prompt}
+                ]
+            )
+            
+            return response.choices[0].message.content.strip()
+        except Exception as e:
+            last_error = e
+            status = getattr(e, 'status_code', None)
+            transient = status is None or status in (404, 429) or status >= 500
+            if not transient or attempt == 2:
+                break
+            print(f"API error (attempt {attempt + 1}/3): {e}; retrying...")
+            time.sleep(5)
+    
+    print(f"Error calling OpenAI API: {last_error}")
+    sys.exit(1)
 
 
-def parse_question_response(response_text):
+def parse_question_response(response_text, word=''):
     """
     Parse the AI response to extract sentence, options, answer, and explanation.
     Returns a dictionary with parsed components.
@@ -125,8 +133,15 @@ def parse_question_response(response_text):
         if option_match:
             result['options'][option] = option_match.group(1).strip()
     
-    # Answer is option A (the correct word)
-    result['answer'] = result['options'].get('A', '')
+    # Find the letter whose option matches the correct word
+    correct_letter = 'A'
+    for letter, text in result['options'].items():
+        if word and word.strip().lower() in text.strip().lower():
+            correct_letter = letter
+            break
+    correct_text = result['options'].get(correct_letter, '')
+    result['answer_letter'] = correct_letter
+    result['answer'] = f"{correct_letter}) {correct_text}" if correct_text else ''
     
     # Extract explanation
     explanation_match = re.search(r'EXPLANATION:\s*(.+?)$', response_text, re.IGNORECASE | re.DOTALL)
@@ -323,10 +338,11 @@ def main():
     
     # Generate question using OpenAI
     print("Generating question with OpenAI...\n")
-    question_response = generate_question(selected_word, api_key, base_url, model)
+    correct_option = random.choice(['A', 'B', 'C', 'D'])
+    question_response = generate_question(selected_word, api_key, base_url, model, correct_option)
     
     # Parse the response
-    parsed_data = parse_question_response(question_response)
+    parsed_data = parse_question_response(question_response, selected_word)
     
     # Display the question
     print("=" * 60)
