@@ -315,7 +315,7 @@ def main():
     model = get_env_var('OPENAI_MODEL', zshrc_vars) or 'gpt-6-luna'
     telegram_bot_token = get_env_var('TELEGRAM_BOT_TOKEN', zshrc_vars)
     telegram_chat_id = get_env_var('TELEGRAM_CHAT_ID', zshrc_vars)
-    domain = get_env_var('DOMAIN', zshrc_vars)
+    domain = get_env_var('TELEGRAM_RELAY_DOMAIN', zshrc_vars)
 
     print(f"Base URL: {base_url}")
     print(f"Model: {model}")
@@ -326,7 +326,7 @@ def main():
         sys.exit(1)
     
     if not domain or not telegram_bot_token or not telegram_chat_id:
-        print("Warning: DOMAIN, TELEGRAM_BOT_TOKEN, or TELEGRAM_CHAT_ID not set.")
+        print("Warning: TELEGRAM_RELAY_DOMAIN, TELEGRAM_BOT_TOKEN, or TELEGRAM_CHAT_ID not set.")
         print("Question will be displayed but not sent to Telegram.")
     
     # Load words from CSV
