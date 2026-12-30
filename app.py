@@ -165,13 +165,14 @@ def escape_html(text):
             .replace("'", '&#39;'))
 
 
-def send_telegram_message(bot_token, chat_id, message, parse_mode='HTML'):
+def send_telegram_message(domain, bot_token, chat_id, message, parse_mode='HTML'):
     """
     Send a message to Telegram.
     Returns True if successful, False otherwise.
     """
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    url = f"{domain.rstrip('/')}/bruce/notify/tg/send"
     payload = {
+        'token': bot_token,
         'chat_id': chat_id,
         'text': message,
         'parse_mode': parse_mode
@@ -188,7 +189,7 @@ def send_telegram_message(bot_token, chat_id, message, parse_mode='HTML'):
         return False
 
 
-def send_question_to_telegram(bot_token, chat_id, word, parsed_data):
+def send_question_to_telegram(domain, bot_token, chat_id, word, parsed_data):
     """
     Send the question and options to Telegram immediately.
     """
@@ -212,13 +213,13 @@ C) {option_c}
 D) {option_d}
 """
     
-    if send_telegram_message(bot_token, chat_id, message):
+    if send_telegram_message(domain, bot_token, chat_id, message):
         print("Question and options sent to Telegram successfully!")
         return True
     return False
 
 
-def send_answer_to_telegram(bot_token, chat_id, word, parsed_data):
+def send_answer_to_telegram(domain, bot_token, chat_id, word, parsed_data):
     """
     Send the answer and explanation to Telegram.
     """
@@ -237,7 +238,7 @@ def send_answer_to_telegram(bot_token, chat_id, word, parsed_data):
 {explanation_escaped}
 """
     
-    if send_telegram_message(bot_token, chat_id, message):
+    if send_telegram_message(domain, bot_token, chat_id, message):
         print("Answer and explanation sent to Telegram successfully!")
         return True
     return False
@@ -314,6 +315,7 @@ def main():
     model = get_env_var('OPENAI_MODEL', zshrc_vars) or 'gpt-6-luna'
     telegram_bot_token = get_env_var('TELEGRAM_BOT_TOKEN', zshrc_vars)
     telegram_chat_id = get_env_var('TELEGRAM_CHAT_ID', zshrc_vars)
+    domain = get_env_var('DOMAIN', zshrc_vars)
 
     print(f"Base URL: {base_url}")
     print(f"Model: {model}")
@@ -323,8 +325,8 @@ def main():
         print("Please set it using: export OPENAI_KEY='your-api-key'")
         sys.exit(1)
     
-    if not telegram_bot_token or not telegram_chat_id:
-        print("Warning: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set.")
+    if not domain or not telegram_bot_token or not telegram_chat_id:
+        print("Warning: DOMAIN, TELEGRAM_BOT_TOKEN, or TELEGRAM_CHAT_ID not set.")
         print("Question will be displayed but not sent to Telegram.")
     
     # Load words from CSV
@@ -352,16 +354,16 @@ def main():
     print("=" * 60)
     
     # Send to Telegram if credentials are available
-    if telegram_bot_token and telegram_chat_id:
+    if domain and telegram_bot_token and telegram_chat_id:
         print("\nSending question and options to Telegram...")
-        send_question_to_telegram(telegram_bot_token, telegram_chat_id, selected_word, parsed_data)
+        send_question_to_telegram(domain, telegram_bot_token, telegram_chat_id, selected_word, parsed_data)
         
         # Wait 60 seconds before sending the answer
         print("\nWaiting 60 seconds before revealing the answer...")
         time.sleep(60)
         
         print("\nSending answer and explanation to Telegram...")
-        send_answer_to_telegram(telegram_bot_token, telegram_chat_id, selected_word, parsed_data)
+        send_answer_to_telegram(domain, telegram_bot_token, telegram_chat_id, selected_word, parsed_data)
     else:
         print("\nSkipping Telegram notification (credentials not set).")
     

@@ -51,6 +51,7 @@ A Python application that generates daily English vocabulary questions using AI.
 
    **Required:**
    - `OPENAI_KEY`: Your OpenAI API key (or compatible API key)
+   - `DOMAIN`: Base URL of the Telegram notification service (for example, `https://notify.example.com`)
    - `TELEGRAM_BOT_TOKEN`: Your Telegram bot token
    - `TELEGRAM_CHAT_ID`: Your Telegram chat ID where messages will be sent
 
@@ -67,6 +68,7 @@ A Python application that generates daily English vocabulary questions using AI.
    ```bash
    export OPENAI_KEY="sk-your-api-key-here"
    export OPENAI_BASE_URL="https://api.gptsapi.net"
+   export DOMAIN="https://notify.example.com"
    export TELEGRAM_BOT_TOKEN="your-telegram-bot-token"
    export TELEGRAM_CHAT_ID="your-telegram-chat-id"
    ```
@@ -80,6 +82,7 @@ A Python application that generates daily English vocabulary questions using AI.
 
    ```bash
    OPENAI_KEY="sk-..." OPENAI_BASE_URL="https://api.gptsapi.net" \
+   DOMAIN="https://notify.example.com" \
    TELEGRAM_BOT_TOKEN="..." TELEGRAM_CHAT_ID="..." python app.py
    ```
 
@@ -126,6 +129,7 @@ The app will:
    docker run \
      -e OPENAI_KEY="your-api-key-here" \
      -e OPENAI_BASE_URL="https://api.gptsapi.net" \
+     -e DOMAIN="https://notify.example.com" \
      -e TELEGRAM_BOT_TOKEN="your-telegram-bot-token" \
      -e TELEGRAM_CHAT_ID="your-telegram-chat-id" \
      daily-english-question
@@ -137,6 +141,7 @@ The app will:
    docker run \
      -e OPENAI_KEY="${OPENAI_KEY}" \
      -e OPENAI_BASE_URL="${OPENAI_BASE_URL}" \
+     -e DOMAIN="${DOMAIN}" \
      -e TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN}" \
      -e TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID}" \
      daily-english-question
@@ -163,6 +168,7 @@ DailyEnlishQuestion/
 |----------|----------|-------------|---------|
 | `OPENAI_KEY` | Yes | Your OpenAI API key or compatible API key | `sk-...` |
 | `OPENAI_BASE_URL` | No | Custom API base URL (for non-OpenAI endpoints) | `https://api.gptsapi.net` |
+| `DOMAIN` | Yes | Base URL of the Telegram notification service; appends `/bruce/notify/tg/send` | `https://notify.example.com` |
 | `TELEGRAM_BOT_TOKEN` | Yes | Telegram bot token from @BotFather | `123456:ABC-DEF...` |
 | `TELEGRAM_CHAT_ID` | Yes | Telegram chat ID where messages will be sent | `123456789` |
 
